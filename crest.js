@@ -109,5 +109,5 @@ function run() {
 /* Faceroll: the three reels keep rolling through its faces */
 { const reels = [...document.querySelectorAll('.reel')], N = 9; let at = [0, 1, 2], seen = false, k = 0;
   if (!still && reels.length) { new IntersectionObserver(e => seen = e[0].isIntersecting).observe(reels[0].parentNode);
-    setInterval(() => { if (!seen || document.hidden) return; const i = k++ % 3, reel = reels[i], next = (at[i] + 3) % N, old = reel.firstElementChild, im = new Image(); im.alt = ''; im.src = `work/face${next}.jpg`; at[i] = next;
+    setInterval(() => { if (!seen || document.hidden) return; const i = k++ % 3, reel = reels[i], next = (at[i] + 3) % N, old = reel.firstElementChild, im = new Image(); im.alt = ''; im.src = `work/roll${next}.jpg`; at[i] = next;
       im.decode().then(() => { reel.append(im); const o = { duration: 700, easing: 'cubic-bezier(.3,1.25,.4,1)', fill: 'forwards' }; old.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], o); im.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], o).onfinish = () => old.remove(); }).catch(() => {}); }, 1300); } }
