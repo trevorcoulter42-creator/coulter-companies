@@ -3,6 +3,7 @@
 import * as T from './three.module.min.js';
 const $ = s => document.querySelector(s), root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const act = $('#act'), hold = $('#holdings'), stage = $('#stage'), cv = $('#scene'), facts = $('.facts'), tags = [...document.querySelectorAll('.tag')], lines = [...document.querySelectorAll('.leads path')];
+const small = matchMedia('(max-width:820px), (pointer:coarse)').matches;   // phones and tablets get a lighter scene, so Safari has no reason to reload the page
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), soft = t => t * t * t * (t * (6 * t - 15) + 10), span = (v, a, b) => soft(clamp((v - a) / (b - a))), mix = (a, b, t) => a + (b - a) * t;
 
 
@@ -18,12 +19,12 @@ function run() {
     s.background = new T.Color(0x08080a);
     box(0, 9, 2, 12, 3.2, 9); box(-9, 1.5, 3, 1.3, 11, 13); box(9, 0, -2, 2.4, 9, 7, 0xdfe8ff); box(5, 3, 9, .7, 8, 8); box(-1, 2, 11, 13, 8, 1.7); box(-9, 0, -6, 6, 8, 2.4); box(3, -5, 9, 5, 2, .8); box(0, -9, 0, 14, 3, .7, 0xcfd8ff); box(0, 2, -10, 9, 1, 4);
     const p = new T.PMREMGenerator(R); scene.environment = p.fromScene(s, 0, .1, 40).texture; p.dispose(); }
-  const key = new T.DirectionalLight(0xffffff, 2.6); key.position.set(-5, 8, 9); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); key.shadow.bias = -.0006; key.shadow.normalBias = .03; key.shadow.radius = 5; scene.add(key); const fill = new T.DirectionalLight(0xffffff, 1.1); fill.position.set(1, 1, 10); scene.add(fill);
+  const key = new T.DirectionalLight(0xffffff, 2.6); key.position.set(-5, 8, 9); key.castShadow = true; key.shadow.mapSize.setScalar(small ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 30 }); key.shadow.bias = -.0006; key.shadow.normalBias = .03; key.shadow.radius = 5; scene.add(key); const fill = new T.DirectionalLight(0xffffff, 1.1); fill.position.set(1, 1, 10); scene.add(fill);
 
   /* a rounded bar swept round a C, with rounded ends and exact normals */
   const GAP = .7;
-  const bar = (r0, r1, h, r, z = 0, steps = 150) => {
-    const w = (r1 - r0) / 2, mid = (r0 + r1) / 2, prof = [], K = 6; for (let c = 0; c < 4; c++) for (let k = 0; k <= K; k++) { const a = (c + k / K) * Math.PI / 2; prof.push([[1, -1, -1, 1][c] * (w - r), [1, 1, -1, -1][c] * (h - r), Math.cos(a), Math.sin(a), 0]); } prof.push([...prof[0]]); for (let i = 1; i < prof.length; i++) { const [a, b] = [prof[i - 1], prof[i]]; b[4] = a[4] + Math.hypot(b[0] + r * b[2] - a[0] - r * a[2], b[1] + r * b[3] - a[1] - r * a[3]); }
+  const bar = (r0, r1, h, r, z = 0, steps = small ? 96 : 150, K = 6) => {
+    const w = (r1 - r0) / 2, mid = (r0 + r1) / 2, prof = []; for (let c = 0; c < 4; c++) for (let k = 0; k <= K; k++) { const a = (c + k / K) * Math.PI / 2; prof.push([[1, -1, -1, 1][c] * (w - r), [1, 1, -1, -1][c] * (h - r), Math.cos(a), Math.sin(a), 0]); } prof.push([...prof[0]]); for (let i = 1; i < prof.length; i++) { const [a, b] = [prof[i - 1], prof[i]]; b[4] = a[4] + Math.hypot(b[0] + r * b[2] - a[0] - r * a[2], b[1] + r * b[3] - a[1] - r * a[3]); }
     const P = [], N = [], U = [], I = [], G = [], M = prof.length, rows = [], a0 = GAP, a1 = Math.PI * 2 - GAP, e = r / mid;
     for (let k = 0; k <= K; k++) { const f = Math.PI / 2 * (1 - k / K); rows.push([a0 + e * (1 - Math.sin(f)), f, -1]); } for (let i = 1; i < steps; i++) rows.push([mix(a0 + e, a1 - e, i / steps), 0, 1]); for (let k = 0; k <= K; k++) { const f = Math.PI / 2 * k / K; rows.push([a1 - e * (1 - Math.sin(f)), f, 1]); }
     const put = (a, x, zz, nr, nz, nt) => { const c = Math.cos(a), s = Math.sin(a); P.push(c * x, s * x, zz + z); N.push(c * nr - s * nt, s * nr + c * nt, nz); G.push(-s, c, 0, 1); };
@@ -35,12 +36,12 @@ function run() {
   const geo = parts => { const P = [], N = [], U = [], I = [], G = []; for (const p of parts) { const o = P.length / 3; for (const v of p.P) P.push(v); for (const v of p.N) N.push(v); for (const v of p.U) U.push(v); for (const v of p.G) G.push(v); for (const v of p.I) I.push(v + o); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('tangent', new T.Float32BufferAttribute(G, 4)); g.setIndex(I); return g; };
 
   /* foil: every flake tilts its own way, as on a graded card */
-  const foil = () => { const n = 1024, C = 11, d = new Uint8Array(n * n * 4), pt = []; let s = 813; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < C * C; i++) pt.push([rnd(), rnd(), rnd() * 2 - 1, rnd() * 2 - 1]);
+  const foil = () => { const n = small ? 512 : 1024, C = 11, d = new Uint8Array(n * n * 4), pt = []; let s = 813; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < C * C; i++) pt.push([rnd(), rnd(), rnd() * 2 - 1, rnd() * 2 - 1]);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const u = x / n * C, v = y / n * C, cx = Math.floor(u), cy = Math.floor(v); let best = 9, w; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const p = pt[(cy + j + C) % C * C + (cx + i + C) % C], q = (cx + i + p[0] - u) ** 2 + (cy + j + p[1] - v) ** 2; if (q < best) { best = q; w = p; } } const o = (y * n + x) * 4; d[o] = 128 + w[2] * 24; d[o + 1] = 128 + w[3] * 24; d[o + 2] = 250; d[o + 3] = 255; }
     const t = new T.DataTexture(d, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.repeat.set(.6, .6); t.needsUpdate = true; return t; };
 
   const H = [.42, .56, .7, .84], RAD = [[2.86, 3.5], [2.23, 2.81], [1.63, 2.18], [1.06, 1.58]], lock = { value: 1 };
-  const cards = []; for (let i = 0, n = 25, h = H[2] / n; i < n; i++) cards.push(bar(1.63 + (i % 3 === 1 ? .018 : 0), 2.18 - (i * 7 % 5) * .011, h * .8, h * .3, -H[2] + h * (2 * i + 1), 110));
+  const cards = []; for (let i = 0, n = 25, h = H[2] / n; i < n; i++) cards.push(bar(1.63 + (i % 3 === 1 ? .018 : 0), 2.18 - (i * 7 % 5) * .011, h * .8, h * .3, -H[2] + h * (2 * i + 1), small ? 60 : 110, small ? 2 : 6));
   const mat = [
     new T.MeshPhysicalMaterial({ color: 0x6b6d76, metalness: 1, roughness: .16 }),
     new T.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: .14, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.35 }),
@@ -67,7 +68,7 @@ function run() {
     set(700); const a = g.measureText('coul').width; set(300); const b = g.measureText('crest').width, k = Math.min(1, 2020 / (a + b)); g.setTransform(k, 0, 0, k, (2048 - (a + b) * k) / 2 + 6, 400); set(700); g.fillText('coul', 0, 0); set(300); g.fillText('crest', a, 0);
     const t = new T.CanvasTexture(c); t.anisotropy = 16; t.colorSpace = T.SRGBColorSpace; const m = new T.Mesh(new T.PlaneGeometry(1, .25), new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: .02, toneMapped: false, color: 0xf4f4f5 })); scene.add(m); return m; })();
 
-  let W = 1, HH = 1, tall = false, vw = 16; const size = () => { W = stage.clientWidth; HH = stage.clientHeight; tall = W / HH < .8; R.setPixelRatio(Math.min(devicePixelRatio, tall ? 2 : 1.75)); R.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); vw = 10 * W / HH; if (still) requestAnimationFrame(frame); };
+  let W = 1, HH = 1, tall = false, vw = 16; let parked = false; const size = () => { if (parked) return; W = stage.clientWidth; HH = stage.clientHeight; tall = W / HH < .8; R.setPixelRatio(Math.min(devicePixelRatio, 1.75)); R.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); vw = 10 * W / HH; if (still) requestAnimationFrame(frame); };
   let mx = 0, my = 0, px = 0, py = 0, sy = -1, hot = -1, over = false, live = true, t0 = performance.now(), last = t0; const v = new T.Vector3(), ray = new T.Raycaster(), mouse = new T.Vector2(9, 9), hov = [1, 1, 1, 1];
   const prog = () => clamp(scrollY / (act.offsetHeight - HH * 1.6));
 
@@ -100,14 +101,18 @@ function run() {
   cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; over = true; mouse.set(e.clientX / W * 2 - 1, 1 - e.clientY / HH * 2); }); cv.addEventListener('pointerleave', () => over = false); cv.addEventListener('click', () => { if (over && hot >= 0) tags[hot].click(); });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 
+  /* below the landing the scene gives its picture memory back, and takes it again just before it is seen */
+  const park = p => { if (p === parked) return; parked = p; if (p) { R.setSize(2, 2, false); R.render(scene, cam); key.shadow.map?.dispose(); key.shadow.map = null; } else { size(); frame(performance.now()); } };
   new ResizeObserver(size).observe(stage); size(); root.classList.add('on');
   R.compile(scene, cam); t0 = last = performance.now();
   if (still) { addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true }); requestAnimationFrame(frame); }
-  else { const loop = n => { if (!live) return; frame(n); requestAnimationFrame(loop); }; new IntersectionObserver(e => { const was = live; live = e[0].isIntersecting; if (live && !was) { last = performance.now(); requestAnimationFrame(loop); } }).observe(stage); requestAnimationFrame(loop); }
+  else { const loop = n => { if (!live) return; frame(n); requestAnimationFrame(loop); }; new IntersectionObserver(e => { const was = live; live = e[0].isIntersecting; park(!live); if (live && !was) { last = performance.now(); requestAnimationFrame(loop); } }).observe(stage); requestAnimationFrame(loop); }
 }
 
-/* Faceroll: the three reels keep rolling through its faces */
-{ const reels = [...document.querySelectorAll('.reel')], N = 9; let at = [0, 1, 2], seen = false, k = 0;
+/* Faceroll: the three reels keep rolling through its pictures. Each reel owns two images and swaps them, so nothing piles up */
+{ const reels = [...document.querySelectorAll('.reel')], N = 9, at = [0, 1, 2]; let seen = false, busy = false, k = 0;
   if (!still && reels.length) { new IntersectionObserver(e => seen = e[0].isIntersecting).observe(reels[0].parentNode);
-    setInterval(() => { if (!seen || document.hidden) return; const i = k++ % 3, reel = reels[i], next = (at[i] + 3) % N, old = reel.firstElementChild, im = new Image(); im.alt = ''; im.src = `work/roll${next}.jpg`; at[i] = next;
-      im.decode().then(() => { reel.append(im); const o = { duration: 700, easing: 'cubic-bezier(.3,1.25,.4,1)', fill: 'forwards' }; old.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], o); im.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], o).onfinish = () => old.remove(); }).catch(() => {}); }, 1300); } }
+    const spare = reels.map(() => { const im = new Image(); im.alt = ''; return im; }), o = { duration: 700, easing: 'cubic-bezier(.3,1.25,.4,1)', fill: 'both' };
+    setInterval(async () => { if (!seen || busy || document.hidden) return; busy = true; const i = k++ % 3, next = (at[i] + 3) % N, reel = reels[i], old = reel.firstElementChild, im = spare[i];
+      try { im.removeAttribute('srcset'); im.src = `work/pic${next}${small ? '-s' : ''}.jpg`; await im.decode(); at[i] = next; reel.append(im);
+        const a = old.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], o), b = im.animate([{ transform: 'translateY(-100%)' }, { transform: 'none' }], o); await b.finished; old.remove(); a.cancel(); b.cancel(); spare[i] = old; } catch (e) {} busy = false; }, 1300); } }
