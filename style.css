@@ -125,3 +125,9 @@ footer h2 .ln+.ln{margin-left:1.3em}
 .addr a{text-decoration:underline;text-decoration-color:#6b6a68;text-underline-offset:5px}.addr a:hover{text-decoration-color:#fff}.talk .addr{margin-top:-10px;margin-bottom:auto}
 @media(max-width:820px){.base{font-size:14px;gap:12px}.base span{white-space:nowrap}}
 .dock.away{visibility:hidden;transition:width .6s cubic-bezier(.2,.85,.2,1),transform .6s cubic-bezier(.2,.85,.2,1),border-radius .6s,visibility 0s .6s}
+
+.work{height:885vh}
+.more-a{text-decoration:underline;text-decoration-color:#6b6a68;text-underline-offset:4px;white-space:nowrap}.more-a:hover{text-decoration-color:#fff}
+@media(min-width:821px){.quad .lead-c{grid-column:1/-1}.quad .lead-c img{aspect-ratio:21/9;object-fit:cover;object-position:50% 60%}}
+@media(min-width:821px){.pj:last-child h2{font-size:clamp(60px,11.6vw,260px);bottom:clamp(108px,14vh,156px)}}
+@media(max-width:820px){.quad a:nth-child(5){--n:4}.pj:last-child h2{font-size:15.6vw}.pj:last-child .d{bottom:150px}}

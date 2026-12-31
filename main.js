@@ -44,6 +44,8 @@ const figs = $$('[data-d]').map(el => ({ el, f: draw[el.dataset.d] })); let figs
 ScrollTrigger.create({ trigger: '.four', start: 'top bottom', end: 'bottom top', onToggle: s => figsOn = s.isActive });
 
 /* ---------- the scene: real screens as slabs of glass ---------- */
+// our own apps, in page order: media/p-NAME0.jpg is the wide screen, p-NAME1.jpg the phone. STEP is how many screens of scroll each one gets
+const APPS = ['card', 'grail', 'face', 'kind', 'camp'], A5 = APPS.length, R2 = A5 * 2, STEP = 1.6;
 let shards = []; let gl; try { gl = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' }); } catch { document.body.classList.add('no-gl'); }
 const V = 2 * 10 * Math.tan(17.5 * Math.PI / 180); let W = 10, items = [], scene, cam, glow;
 if (gl) {
@@ -124,7 +126,7 @@ if (gl) {
     { g: frond({ n: 11, spread: 2.4, R: 9.6, droop: .25, cup: .25 }), at: [.66, -.74, -2.6], r: [.1, -.6, .5], v: [.03, -.12, .015], s: 1, i: .8 },
     { g: frond({ n: 11, spread: 2.2, R: 8, droop: .2, cup: .3 }), at: [.02, -.98, -6], r: [-.1, .5, -.3], v: [.02, .1, -.02], s: 1, i: .4 } ];
   const M = 'media/', w = s => slab(s && M + s, 4, 2.5, .09), p = s => slab(M + s, 1.12, 2.424, .15);
-  items = [w('p-card0.jpg'), w('p-grail0.jpg'), w('p-halvern0.jpg'), w('p-card_list.jpg'), p('p-card1.jpg'), p('p-grail1.jpg'), p('p-halvern1.jpg'), ...(lite ? [w(), w()] : [w(), w(), w(), w()])];
+  items = [...APPS.map(n => w(`p-${n}0.jpg`)), ...APPS.map(n => p(`p-${n}1.jpg`)), w(), w()];   // wide screens, then phones, then two clear slabs
   gl.compile(scene, cam);                                                    // build every material now, not halfway down the page
 }
 let dirty = true;
@@ -133,22 +135,22 @@ const S = (x, y, z, q, s = 1, d = 1) => ({ p: new THREE.Vector3(x, y, z), q, s, 
 const tall = () => innerWidth < 820;
 /* each formation returns where slab i sits; t is time, u is progress through the hold */
 let fit = { y: .84, s: 1.3 };   // how big the phone can be, and where, in the space above the project's name
-const twOrder = [4, 0, 6, 2, 5, 1, 3, 7, 8, 9, 10].filter(i => i < N);
+const twOrder = [...APPS.flatMap((_, i) => [i + A5, i]), R2, R2 + 1];
 const F = {
   wait: i => { const a = i / N * 6.283 + .35; return S(Math.cos(a) * 1.2, Math.sin(a) * 1.2, -17, Q(0, 0), .01, 0); },
   burst: (i, t, u) => { const m = tall(), a = i / N * 6.283 + .35 + u * .75 + t * .03, rx = (m ? W * .52 : W * .54) * (1 + u * .16), ry = (m ? 2.6 : 2.55) * (1 + u * .16), z = -1.4 - (i * 7 % 5) * .75;
     const g = 1 - z * .1; return S(Math.cos(a) * rx * g, Math.sin(a) * ry * g, z, Q(Math.sin(a) * .5, -Math.cos(a) * .75, Math.cos(a * 2 + i) * .12), m ? .5 : .74, .85); },
-  show: n => (i, t, u) => { const m = tall(), role = i === n ? 0 : i === n + 4 ? 1 : 2;
+  show: n => (i, t, u) => { const m = tall(), role = i === n ? 0 : i === n + A5 ? 1 : 2;
     if (m) { // on a phone the phone screen leads, the wide one drifts behind it, and the others wait above and below
       if (role === 1) return S(lerp(.16, -.16, u) * W, fit.y, .5, Q(lerp(.1, -.06, u), lerp(-.62, .5, u), lerp(-.05, .05, u)), lerp(.94, 1, u) * fit.s, 1);
       if (role === 0) return S(lerp(.42, -.42, u) * W, fit.y + lerp(.4, .2, u), -2.6, Q(.05, lerp(-.5, .35, u), lerp(.05, -.04, u)), W * 1.55 / 4 * Math.min(1, fit.s / 1.15), .5);
-      const real = i < 7, past = real && (i % 4 < n || i === 3 && n > 0), up = past ? 1 : -1;
-      return real ? S((i > 3 ? .2 : -.3) * W * up, up * 6.4, -1, Q(up * -1.2, up * .8, 0), 1, .5) : S((i % 2 ? 1 : -1) * W * .5, (i - 7.5) * 3, -5, Q(.2, (i % 2 ? -1 : 1) * .7 + u * .25, .1), 1.2, 1); }
+      const real = i < R2, past = real && i % A5 < n, up = past ? 1 : -1;
+      return real ? S((i >= A5 ? .2 : -.3) * W * up, up * 6.4, -1, Q(up * -1.2, up * .8, 0), 1, .5) : S((i % 2 ? 1 : -1) * W * .5, (i - R2 - .5) * 3, -5, Q(.2, (i % 2 ? -1 : 1) * .7 + u * .25, .1), 1.2, 1); }
     const size = Math.min(W * .56, V * .98) / 4;
     if (role === 0) return S(W * .03, .62, 0, Q(.05 - u * .06, lerp(-.34, .14, u), lerp(-.02, .015, u)), size * lerp(.97, 1.05, u), 1);
     if (role === 1) return S(W * .335, lerp(.25, .62, u), 1.1, Q(.03, lerp(-.62, -.2, u), .03), 1.02, 1);
-    const real = i < 7, past = real && (i % 4 < n || i === 3 && n > 0), dir = past ? -1 : 1;
-    return real ? S(dir * W * 1.05, past ? 1.2 : -1, past ? 2 : -3, Q(.1, dir * -1.1, dir * -.1), .9, .4) : S((i % 2 ? 1 : -1) * W * (.42 + (i - 7) * .06), (i - 8.5) * 1.3, -5 - (i - 7), Q(.2, (i % 2 ? -1 : 1) * .7 + u * .25, .1), 1.2, 1); },
+    const real = i < R2, past = real && i % A5 < n, dir = past ? -1 : 1;
+    return real ? S(dir * W * 1.05, past ? 1.2 : -1, past ? 2 : -3, Q(.1, dir * -1.1, dir * -.1), .9, .4) : S((i % 2 ? 1 : -1) * W * (.42 + (i - R2) * .06), (i - R2 - .5) * 1.3, -5 - (i - R2), Q(.2, (i % 2 ? -1 : 1) * .7 + u * .25, .1), 1.2, 1); },
   far: (i, t) => S((i % 2 ? 1 : -1) * W * (.3 + i % 3 * .16), (i / N - .5) * 9, -8 - i % 4 * 1.6, Q(.3, (i % 2 ? -1 : 1) * .8 + t * .02, .1), .95, .35),
   tower: (i, t, u) => { const m = tall(), k = twOrder.indexOf(i), a = k * .2 + t * .1 + u * 1.3, sc = m ? .62 : .98, tilt = lerp(.62, .34, u);
     const q = Q(tilt, 0).multiply(Q(0, a)).multiply(Q(-Math.PI / 2, 0)), y = (k - (N - 1) / 2) * -.54 * sc, v = new THREE.Vector3(0, y, 0).applyQuaternion(Q(tilt, 0));
@@ -156,10 +158,10 @@ const F = {
 };
 let keys = [], vh = 1, how0, how1, foot, work0;
 // glow colour, position and strength for each stop on the page, in step with `keys`
-const G = [['#33425c', .35, .25, .3], ['#33425c', .35, .25, .3], ['#2b3444', 0, -.1, .3], ['#2b3444', 0, -.1, .3], ['#3a48d6', .1, .15, .55], ['#3a48d6', .1, .2, .55], ['#12834c', .1, .15, .42], ['#12834c', .1, .2, .42], ['#8b9096', .1, .15, .4], ['#8b9096', .1, .2, .4], ['#23272f', 0, 0, .22], ['#23272f', 0, 0, .22], ['#7d95ad', .42, -.25, .5], ['#8ea6bd', .42, .1, .62]].map(([c, x, y, k]) => ({ c: new THREE.Color(c), o: new THREE.Vector2(x, y), k }));
+const G = [['#33425c', .35, .25, .3], ['#33425c', .35, .25, .3], ['#2b3444', 0, -.1, .3], ['#2b3444', 0, -.1, .3], ['#3a48d6', .1, .15, .55], ['#3a48d6', .1, .2, .55], ['#12834c', .1, .15, .42], ['#12834c', .1, .2, .42], ['#2486c9', .1, .15, .5], ['#2486c9', .1, .2, .5], ['#6d8a93', .1, .15, .42], ['#6d8a93', .1, .2, .42], ['#c4603f', .1, .15, .42], ['#c4603f', .1, .2, .42], ['#23272f', 0, 0, .22], ['#23272f', 0, 0, .22], ['#7d95ad', .42, -.25, .5], ['#8ea6bd', .42, .1, .62]].map(([c, x, y, k]) => ({ c: new THREE.Color(c), o: new THREE.Vector2(x, y), k }));
 const measure = () => {
   vh = innerHeight; const top = s => $(s).offsetTop; const st = top('.state'), w0 = work0 = top('.work'), mk = top('.more'); how0 = top('.how'); how1 = how0 + $('.how').offsetHeight; foot = $('footer').offsetTop; const end = document.documentElement.scrollHeight - vh;
-  keys = [[0, F.wait], [vh * .4, F.wait], [st + vh * .3, F.burst], [st + vh * 1.3, F.burst], [w0 + vh * .35, F.show(0)], [w0 + vh * 1.55, F.show(0)], [w0 + vh * 2.2, F.show(1)], [w0 + vh * 3.4, F.show(1)], [w0 + vh * 4.05, F.show(2)], [w0 + vh * 5.25, F.show(2)], [mk + vh * .1, F.far], [how1 - vh * 1.2, F.far], [how1 - vh * .6, F.tower], [end, F.tower]];
+  keys = [[0, F.wait], [vh * .4, F.wait], [st + vh * .3, F.burst], [st + vh * 1.3, F.burst], ...APPS.flatMap((_, n) => { const f = F.show(n); return [[w0 + vh * (n * STEP + .35), f], [w0 + vh * ((n + 1) * STEP - .3), f]]; }), [mk + vh * .1, F.far], [how1 - vh * 1.2, F.far], [how1 - vh * .6, F.tower], [end, F.tower]];
   layPalms(st, w0, mk, end);
   if (gl) { const w = innerWidth, h = gl.domElement.clientHeight || vh; gl.setPixelRatio(Math.min(devicePixelRatio, lite ? ratio : 1.75)); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); W = V * cam.aspect;
     const top = 92, low = vh - 252 - w * .165 - 10, px = V * .95 / h; fit = { y: (h / 2 - (top + low) / 2) * px, s: Math.min(1.5, (low - top) * px / 2.56) }; }
@@ -210,7 +212,7 @@ const place = (y, t) => {
 const track = $('.track'), thread = $('.thread path'), bead = $('.thread circle'); let TL = 0, TW = 0;
 const layTrack = () => { TW = track.scrollWidth; const h = innerHeight, sv = $('.thread'); sv.setAttribute('viewBox', `0 0 ${TW} ${h}`); let d = `M0 ${h * .2}`; const n = Math.max(4, Math.round(TW / (h * 1.1))), seg = TW / n;
   for (let i = 0; i < n; i++) { const y0 = i % 2 ? h * .84 : h * .2, y1 = i % 2 ? h * .2 : h * .84; d += `C${(i + .55) * seg} ${y0} ${(i + .45) * seg} ${y1} ${(i + 1) * seg} ${y1}`; } thread.setAttribute('d', d); TL = thread.getTotalLength(); thread.style.strokeDasharray = TL; };
-const captions = y => { const c = (y - work0) / vh; pjs.forEach((p, i) => { const a = i * 1.85 - (i ? .05 : .1), b = a + 1.95, vis = c > a && c < b + .1; p.el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+const captions = y => { const c = (y - work0) / vh; pjs.forEach((p, i) => { const a = i * STEP - (i ? .05 : .1), b = a + STEP + .1, vis = c > a && c < b + .1; p.el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
   const n = p.chars.length; p.chars.forEach((s, k) => { const o = k / n * .22; s.style.transform = `translate3d(0,${(1 - ease(span(c, a + .22 + o, a + .5 + o))) * 122 - ease(span(c, b - .42 + o * .6, b - .16 + o * .6)) * 122}%,0)`; });
   const v = span(c, a + .4, a + .6) * (1 - span(c, b - .4, b - .22)); p.info.forEach(e => { e.style.opacity = v; e.style.pointerEvents = v > .5 ? 'auto' : 'none'; }); }); };
 const slide = y => { const u = span(y, how0, how1 - vh); track.style.transform = `translate3d(${-u * (TW - innerWidth)}px,0,0)`; const l = clamp((u * (TW - innerWidth) + innerWidth * lerp(.55, .96, u)) / TW) * TL; thread.style.strokeDashoffset = TL - l; const p = thread.getPointAtLength(l); bead.setAttribute('cx', p.x); bead.setAttribute('cy', p.y); };
