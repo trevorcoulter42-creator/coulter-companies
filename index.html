@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coulcrest | Holding company, Tampa</title>
 <meta name="description" content="Coulcrest is a holding company in Tampa, Florida. We build companies, run them and keep them.">
+<link rel="canonical" href="https://coulcrest.com/">
 <meta name="theme-color" content="#050506">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Coulcrest">
@@ -12,6 +13,10 @@
 <meta property="og:description" content="A holding company in Tampa, Florida.">
 <meta property="og:url" content="https://coulcrest.com/">
 <meta property="og:image" content="https://coulcrest.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Coulcrest name with four metal rings that form a C">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -31,8 +36,8 @@ a{color:inherit;text-decoration:none}
 .act{height:480vh;background:#050506;color:#efeff1}
 .stage{position:sticky;top:0;height:100svh;min-height:360px;overflow:hidden;--a:1;--b:0;transition:color .25s}.stage.ink{color:var(--ink)}
 #scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .5s}.on #scene{opacity:1}
-.top{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;height:76px;padding:0 var(--gut);font-weight:500;pointer-events:none}
-.top a{display:flex;align-items:center;min-height:44px;pointer-events:auto}.top nav{display:flex;gap:clamp(20px,2.4vw,40px)}.top nav a{transition:opacity .2s}.top nav a:hover{opacity:.6}
+.top{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;height:76px;padding:0 var(--gut);font-weight:500;pointer-events:none;color:#f4f4f5;mix-blend-mode:difference}
+.top a{display:flex;align-items:center;min-height:44px;pointer-events:auto}.top nav{display:flex;gap:clamp(20px,2.4vw,40px)}.top nav{transition:opacity .25s}.thru .top nav:not(:focus-within){opacity:0}.thru .top nav:not(:focus-within) a{pointer-events:none}.top nav a{transition:opacity .2s}.top nav a:hover{opacity:.6}
 .on .top .logo{opacity:0;transition:opacity .4s}.on .two .top .logo{opacity:1}.stage:not(.two) .top .logo{pointer-events:none}
 .facts{position:absolute;inset:auto var(--gut) clamp(24px,4vh,42px);display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;font-size:clamp(15px,1.02vw,18px);line-height:1.3;opacity:var(--a);pointer-events:none}
 .facts dl{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:0 22px;margin:0}.facts dl:last-child{justify-content:end}.facts dt{color:#8f9097}.facts dd{margin:0}
@@ -71,9 +76,9 @@ a{color:inherit;text-decoration:none}
 @media(hover:hover){a.job:hover .pic>img{transform:scale(1.025)}}
 @media(max-width:820px){div.co span{grid-column:1/-1}.seven,.five{grid-column:1/-1}.job{grid-template-columns:minmax(0,1fr)}.job span{color:var(--mute)}.seven .pic{height:78vw}.five .pic{height:96vw}.reels{height:62vw;grid-template-columns:repeat(3,62vw);justify-content:center}.pic{margin-inline:calc(var(--gut)*-1);width:100vw}.built h2{font-size:min(12.6vw,64px)}}
 footer{border-top:1px solid var(--rule);padding:clamp(56px,8vw,130px) var(--gut) 0;overflow:hidden}
+footer h2{font-weight:500;font-size:clamp(42px,7.4vw,150px);line-height:.95;letter-spacing:-.062em}
+.mail{font-size:clamp(24px,3.1vw,58px);letter-spacing:-.045em;line-height:1.1;margin:clamp(20px,2.4vw,44px) 0 clamp(56px,8vw,130px)}.mail a{display:inline-block;padding:8px 0;font-weight:500;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px}.mail a:hover{text-decoration-thickness:3px}
 .base{display:flex;justify-content:space-between;align-items:baseline;gap:20px 40px;flex-wrap:wrap}
-.base a{font-weight:500;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px;padding:10px 0}
-.base a:hover{text-decoration-thickness:3px}
 .mark{font-weight:700;font-size:25.500vw;line-height:.8;letter-spacing:-.075em;margin:clamp(40px,6vw,100px) 0 -.02em -.045em;white-space:nowrap}
 
 @media(prefers-reduced-motion:no-preference){
@@ -86,7 +91,6 @@ footer{border-top:1px solid var(--rule);padding:clamp(56px,8vw,130px) var(--gut)
   .say{inset:80px var(--gut) auto;font-size:30px}.tag{font-size:17px;padding:0 8px}
   .co{grid-template-columns:minmax(0,1fr) 1.6em;gap:10px 20px;padding-block:26px}
   .co strong{font-size:min(13.4vw,64px)}.co span{grid-row:2;color:var(--mute)}.co svg{grid-row:1;grid-column:2}
-  .base{flex-direction:column}
 }
 </style>
 </head>
@@ -101,7 +105,7 @@ footer{border-top:1px solid var(--rule);padding:clamp(56px,8vw,130px) var(--gut)
       <div class="facts">
         <dl><dt>Owns</dt><dd><a href="#holdings">Sabal, two apps</a></dd><dt>Next</dt><dd><a href="#lacquer">Lacquer, soon</a></dd></dl>
         <p>We build companies, run them and keep them.</p>
-        <dl><dt>Hire</dt><dd><a href="https://sabalstudios.com/">Sabal Studios</a></dd><dt>Contact</dt><dd><a href="mailto:trevorcoulter42@gmail.com">The team</a></dd></dl>
+        <dl><dt>Hire</dt><dd><a href="https://sabalstudios.com/">Sabal Studios</a></dd><dt>Contact</dt><dd><a href="mailto:trevor@coulcrest.com">The team</a></dd></dl>
       </div>
       <p class="say">What Coulcrest holds</p>
       <a class="tag" href="#holdings">Coulcrest</a><a class="tag" href="https://sabalstudios.com/">Sabal Studios</a><a class="tag" href="#lacquer">Lacquer</a><a class="tag" href="#apps">Apps</a>
@@ -124,7 +128,9 @@ footer{border-top:1px solid var(--rule);padding:clamp(56px,8vw,130px) var(--gut)
 </main>
 
 <footer id="contact">
-  <div class="base"><a href="mailto:trevorcoulter42@gmail.com">trevorcoulter42@gmail.com</a><span>Tampa, Florida</span><span>© 2026 Coulcrest</span></div>
+  <h2>Get in touch</h2>
+  <p class="mail"><a href="mailto:trevor@coulcrest.com">trevor@coulcrest.com</a></p>
+  <div class="base"><span>Tampa, Florida</span><span>© Coulcrest</span></div>
   <p class="mark" aria-hidden="true">coul<b>crest</b></p>
 </footer>
 <script type="module" src="crest.js"></script>

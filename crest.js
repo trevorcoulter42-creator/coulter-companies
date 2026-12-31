@@ -86,7 +86,7 @@ function run() {
     lock.value = Math.max(shut, .85 * a * born * clamp(1 - b));
     paper.scale.setScalar(Math.max(.001, s * span(sy, .7, .84))); paper.visible = sy > .7; paper.position.z = 0;
     const ww = tall ? Math.min(vw * .86, 5.6) * (1 - 3.3 * fit / D) : Math.min(vw * .94, 17.5); word.scale.set(ww, ww, 1); word.position.set(0, tall ? group.position.y - 2.35 * fit - .35 : group.position.y - .15, tall ? 3.3 * fit : 0); word.material.opacity = (still ? 1 : clamp((now - t0 - 500) / 900)) * (1 - span(sy, .06, .24)); word.visible = word.material.opacity > .01;
-    stage.style.setProperty('--a', 1 - span(sy, .04, .16)); facts.classList.toggle('off', sy > .14); const lab = span(sy, .34, .44) * (1 - span(sy, .58, .66)); stage.style.setProperty('--b', lab); stage.classList.toggle('ink', go > .82); hold.classList.toggle('in', go > .93); stage.classList.toggle('two', sy > .12 && go < .3 || go > .82);
+    stage.style.setProperty('--a', 1 - span(sy, .04, .16)); facts.classList.toggle('off', sy > .14); const lab = span(sy, .34, .44) * (1 - span(sy, .58, .66)); stage.style.setProperty('--b', lab); stage.classList.toggle('ink', go > .82); stage.classList.toggle('thru', go >= .3 && go <= .82); hold.classList.toggle('in', go > .93); stage.classList.toggle('two', sy > .12 && go < .3 || go > .82);
     R.render(scene, cam);
     group.updateMatrixWorld(); tags.forEach((g, i) => { const on = lab > .02; g.style.visibility = on ? 'visible' : 'hidden'; if (!on) return; const r = rings[i];
       if (tall) { v.set(RAD[i][1], 0, r.position.z).applyMatrix4(group.matrixWorld).project(cam); } else v.set(0, -RAD[i][1], r.position.z).applyMatrix4(group.matrixWorld).project(cam);
